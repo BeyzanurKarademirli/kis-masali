@@ -25,4 +25,11 @@ test('sets the look, draws the scene, and puts the strip above the prompt', asyn
     expect((await band.find({ type: 'Svg' })) !== undefined).toBe(true)
     await band.unmount()
   }
+
+  const beside = await $.ui.mount({
+    plugin: 'kis-masali', component: 'BesidePrompt', requestId: 'beside-prompt', surface: 'desktop',
+    props: { maxColumns: 4, floatRows: 20, floatColumns: 120, isWorking: false, view: {} },
+  } as never)
+  expect((await beside.find({ type: 'Box' })) !== undefined).toBe(true)
+  await beside.unmount()
 })

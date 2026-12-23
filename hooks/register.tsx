@@ -1,32 +1,17 @@
 import type { Register, ThemeSetArgs } from 'claude-code'
 
 import { SCENE, STRIP } from './art'
-import { makeColors } from './make-colors.js'
+import { COLORS } from './colors'
+
+// The snow at the strip's foot, and in the gap between it and the message box.
+const SNOW = '#d5d8fb'
 
 // A winter dusk: indigo night, lilac snow, warm cabin light.
-const { theme, problems } = makeColors({
-  label: 'Kış Masalı',
-  only: 'dark',
-  roles: { accent: '#8fb8ff', danger: '#f0808c', success: '#7fd6b4', warning: '#ffbf73', pro: '#c4b5fd' },
-  dark: {
-    gray: {
-      anchors: {
-        'surface-0': '#12163a',
-        'surface-1': '#181d45',
-        'surface-2': '#1e244f',
-        'surface-3': '#232958',
-        'text-primary': '#f1f4ff',
-        'text-secondary': '#cdd4f2',
-        'text-muted': '#a9b2dc',
-      },
-    },
-  },
-})
-
 const BASE: ThemeSetArgs = {
-  colors: theme,
+  colors: COLORS,
   overrideColorScheme: 'dark',
-  backdrop: { scene: 'kis', glass: { blur: 14, tint: '#12163a', opacity: 0.62 } },
+  // No blur: frosting a moving scene again on every frame is what made it stutter.
+  backdrop: { scene: 'kis', glass: { blur: 0, tint: '#12163a', opacity: 0.72 } },
 }
 
 const LOOK: ThemeSetArgs = {
@@ -73,12 +58,6 @@ const LOOK: ThemeSetArgs = {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
-
-    if (unpainted !== undefined) {
-      $.ui.log(unpainted)
-    }
-
     try {
       await $.theme.set(LOOK)
     } catch (error) {
@@ -106,19 +85,37 @@ export const register: Register = on => {
     const { Box, Svg } = $.ui.resolve(e)
 
     // The frame needs both sizes: without them it falls back to 300 by 150.
-    // It hangs past the band's own padding, down to the message box; the spare
-    // snow at its foot is what an app that clips it cuts away.
+    // It hangs into the band's own padding, to its edges.
     return (
       <Box width="100%" height={2}>
-        <Box position="absolute" left={-2} right={-2} bottom={-1.4} overflow="hidden">
+        <Box position="absolute" left={-2} right={-2} bottom={-0.7} overflow="hidden">
           <Svg
             source={STRIP}
             alt="Sohbet çubuğunun üstünde karlı çamlar, küçük bir ev ve yuvarlanan bir kartopu"
             width={1660}
-            height={76}
+            height={68}
             isInteractive
           />
         </Box>
+      </Box>
+    )
+  })
+
+  // The band ends a few points above the message box. A floating Box shows only in
+  // that gap: the app cuts it at the band and at the message box itself.
+  on('ui.render', { component: 'BesidePrompt' }, ($, e, next) => {
+    if (e.surface !== 'desktop') {
+      return next(e)
+    }
+    const { Box } = $.ui.resolve(e)
+    // Measured in the app: the cell starts 1.23 columns right of the message box,
+    // and the box is 4.4 columns narrower than the pane until its gutters widen.
+    const { floatColumns, maxColumns } = e.props
+    const width = Math.max(20, floatColumns - (maxColumns > 4 ? 2 * maxColumns + 0.4 : 4.4))
+
+    return (
+      <Box width={0}>
+        <Box position="absolute" right={1.23} bottom={2} width={width} height={7} backgroundColor={SNOW} />
       </Box>
     )
   })
