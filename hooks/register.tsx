@@ -103,8 +103,20 @@ export const register: Register = on => {
     if ((e.surface !== 'desktop' && e.surface !== 'mobile') || e.props.hasSurvey || e.props.isCollapsed) {
       return next(e)
     }
-    const { Svg } = $.ui.resolve(e)
+    const { Box, Svg } = $.ui.resolve(e)
 
-    return <Svg source={STRIP} alt="Sohbet çubuğunun üstünde karlı çamlar ve küçük bir ev" isInteractive />
+    // The frame needs both sizes: without them it falls back to 300 by 150.
+    // It is drawn wider than any message box and cut at the right edge.
+    return (
+      <Box width="100%" overflow="hidden">
+        <Svg
+          source={STRIP}
+          alt="Sohbet çubuğunun üstünde karlı çamlar, küçük bir ev ve yuvarlanan bir kartopu"
+          width={1600}
+          height={108}
+          isInteractive
+        />
+      </Box>
+    )
   })
 }
