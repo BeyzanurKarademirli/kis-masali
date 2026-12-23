@@ -112,8 +112,8 @@ export const register: Register = on => {
         <Svg
           source={STRIP}
           alt="Sohbet çubuğunun üstünde karlı çamlar, küçük bir ev ve yuvarlanan bir kartopu"
-          width={1600}
-          height={108}
+          width={1660}
+          height={56}
           isInteractive
         />
       </Box>
