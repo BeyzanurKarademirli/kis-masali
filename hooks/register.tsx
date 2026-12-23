@@ -106,16 +106,19 @@ export const register: Register = on => {
     const { Box, Svg } = $.ui.resolve(e)
 
     // The frame needs both sizes: without them it falls back to 300 by 150.
-    // It is drawn wider than any message box and cut at the right edge.
+    // It hangs past the band's own padding, down to the message box; the spare
+    // snow at its foot is what an app that clips it cuts away.
     return (
-      <Box width="100%" overflow="hidden">
-        <Svg
-          source={STRIP}
-          alt="Sohbet çubuğunun üstünde karlı çamlar, küçük bir ev ve yuvarlanan bir kartopu"
-          width={1660}
-          height={56}
-          isInteractive
-        />
+      <Box width="100%" height={2}>
+        <Box position="absolute" left={-2} right={-2} bottom={-1.4} overflow="hidden">
+          <Svg
+            source={STRIP}
+            alt="Sohbet çubuğunun üstünde karlı çamlar, küçük bir ev ve yuvarlanan bir kartopu"
+            width={1660}
+            height={76}
+            isInteractive
+          />
+        </Box>
       </Box>
     )
   })
