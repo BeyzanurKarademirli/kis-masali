@@ -1,0 +1,5 @@
+{
+  "name": "kis-masali",
+  "owner": { "name": "BeyzanurKarademirli" },
+  "plugins": [{ "name": "kis-masali", "source": "./" }]
+}
